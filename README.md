@@ -61,8 +61,8 @@ pip install -r requirements.txt
 Запуск (вход — стандартный ввод):
 
 ```
-run.bat < examples\basic.conf          (Windows)
-./run.sh < examples/basic.conf         (Linux / macOS)
+run.bat < examples\server.conf          (Windows)
+./run.sh < examples/server.conf         (Linux / macOS)
 ```
 
 Тесты:
@@ -73,29 +73,73 @@ python -m unittest discover tests
 
 ## Примеры использования
 
+### Настройки веб-сервера (`examples/server.conf`)
+
 ```
-> run.bat < examples\basic.conf
+8080 -> port
+4 -> workers
 {
-  "name": "Мой сервер",
+    host -> 'localhost'.
+    port -> $(port).
+    workers -> $(workers * 2).
+    timeout -> $(max(30, port / 100)).
+    database -> {
+        name -> 'shop'.
+        pool -> $(sqrt(workers * 16)).
+    }.
+}
+```
+
+```
+> run.bat < examples\server.conf
+{
+  "host": "localhost",
   "port": 8080,
+  "workers": 8,
+  "timeout": 80.8,
   "database": {
-    "host": "localhost",
-    "pool": 10
+    "name": "shop",
+    "pool": 8.0
   }
 }
 ```
 
-Константы и выражения:
+### Персонажи компьютерной игры (`examples/game.conf`)
 
 ```
-5 -> x
-{ a -> $(x * 2 + 1). b -> $(max(x, sqrt(49))). }
-```
-
-```
+100 -> max_hp
+'Рыцарь' -> hero_class
 {
-  "a": 11,
-  "b": 7.0
+    player -> {
+        name -> 'Артур'.
+        class -> $(hero_class).
+        hp -> $(max_hp).
+        mana -> $(max_hp / 2 - 10).
+    }.
+    enemy -> {
+        name -> 'Дракон'.
+        hp -> $(max_hp * 5).
+        damage -> $((max_hp - 40) / 3).
+    }.
+    level -> 3.
+}
+```
+
+```
+> run.bat < examples\game.conf
+{
+  "player": {
+    "name": "Артур",
+    "class": "Рыцарь",
+    "hp": 100,
+    "mana": 40.0
+  },
+  "enemy": {
+    "name": "Дракон",
+    "hp": 500,
+    "damage": 20.0
+  },
+  "level": 3
 }
 ```
 
